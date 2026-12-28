@@ -1,23 +1,43 @@
+const body = document.querySelector('body')
 const container = document.querySelector('.container');
-// I know we're going to increase dimension later, so lets define it here first and change N later
-const N = 100
-// Create 16 parent divs stored in an array
-// Create 16 child divs stored in each parent div
-const pixelArray = [];
-for (let i = 0; i < N; i++) {
-    pixelArray[i] = document.createElement('div');
-    pixelArray[i].setAttribute('class', 'pixelParent');
-    for (let j = 0; j < N; j++) {
-        let pixel = document.createElement('div');
-        pixel.setAttribute('class', 'pixelChild');
-        pixelArray[i].appendChild(pixel);
+let dimension = 16;
+
+// When called, destroys any grid and builds a new one
+function buildGrid(N) {
+    // Remove old grid
+    container.replaceChildren()
+    // Create new grid
+    const pixelArray = [];
+    for (let i = 0; i < N; i++) {
+        pixelArray[i] = document.createElement('div');
+        pixelArray[i].setAttribute('class', 'pixelParent');
+        for (let j = 0; j < N; j++) {
+            let pixel = document.createElement('div');
+            pixel.setAttribute('class', 'pixelChild');
+            pixelArray[i].appendChild(pixel);
+        }
+        container.appendChild(pixelArray[i]);
     }
-    container.appendChild(pixelArray[i]);
+    // Set pixelChild background color to black on mouseenter
+    const pixels = document.querySelectorAll('.pixelChild');
+    for (const node of pixels) {
+        node.addEventListener('mouseenter', () => {
+            node.setAttribute('style', 'background-color: black');
+        });
+    }
 }
-// Set pixelChild background color to black on mouseenter
-const pixels = document.querySelectorAll('.pixelChild');
-for (const node of pixels) {
-    node.addEventListener('mouseenter', () => {
-        node.setAttribute('style', 'background-color: black');
-    });
-}
+
+// Create a button to prompt a user to assign a value to dimension
+const startButton = document.createElement('button');
+startButton.setAttribute('class', 'startButton');
+startButton.textContent = "Set resolution";
+body.insertBefore(startButton, container);
+startButton.addEventListener('click', () => {
+    dimension = Number(prompt("How many pixels? [1-100]", "16"));
+    if ( Number.isInteger(dimension) && 0 < dimension && dimension <= 100 ) {
+        buildGrid(dimension);
+    } else {
+        // This alert doesn't appear, I'm not sure why
+        alert("Invalid input, try again");
+    }
+})
