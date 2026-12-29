@@ -3,7 +3,7 @@ const container = document.querySelector('.container');
 let dimension = 16;
 
 // When called, destroys any grid and builds a new one
-function buildGrid(N) {
+function buildGrid(N, fn) {
     // Remove old grid
     container.replaceChildren()
     // Create new grid
@@ -21,10 +21,20 @@ function buildGrid(N) {
     // Set pixelChild background color to black on mouseenter
     const pixels = document.querySelectorAll('.pixelChild');
     for (const node of pixels) {
-        node.addEventListener('mouseenter', () => {
-            node.setAttribute('style', 'background-color: black');
-        });
+        function draw(event) {
+            if (event.buttons & 1) {
+                node.style.backgroundColor = fn;
+            }
+        }
+
+        node.addEventListener('mousedown', draw);
+        node.addEventListener('mouseenter', draw);
     }
+}
+
+// Placeholder for a function to create new pixel colours
+function blackColor() {
+    return "black";
 }
 
 // Create a button to prompt a user to assign a value to dimension
@@ -35,7 +45,7 @@ body.insertBefore(startButton, container);
 startButton.addEventListener('click', () => {
     dimension = Number(prompt("How many pixels? [1-100]", "16"));
     if ( Number.isInteger(dimension) && 0 < dimension && dimension <= 100 ) {
-        buildGrid(dimension);
+        buildGrid(dimension, blackColor());
     } else {
         // This alert doesn't appear, I'm not sure why
         alert("Invalid input, try again");

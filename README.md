@@ -142,3 +142,58 @@ this doesn't check for floats, but that doesn't matter since the for loops that 
 Two notes on that conditional, we have to use two conditions to check `0 < dimension` and `dimension <= 100` since JavaScript doesn't allow nested conditions. Also, when we defined `dimension` as the value passed from `prompt()` we have to make it a number since it is a string by default.
 
 Implementing this, the assignment is complete, bar any extra credit.
+
+## 4. Extra credit
+For the sake of it, lets check out the extra credit tasks. They involve applying different colours. Right now, the code works by assigning a specific color (black) to each pixel, which gets activated when `mouseenter` occurs. How can we make the color change depending on how many pixels have already been activated?
+
+I can replace the line
+```js
+node.setAttribute('style', 'background-color: black');
+```
+with
+```js
+node.style.backgroundColor = customColor();
+```
+Where `customColor()` is a callback, passed as an additional argument into `buildGrid(N)`. Then if write into my code 
+```js
+function customColor() {
+    return "black";
+}
+```
+The behaviour should be unchanged and I can mess around with this new function.
+
+### Ideas
+Tested, this works. What can we do with this customColor() function? It would be easy to make it return a random RGB color.
+
+I could also create a parameter that is initialised to zero when the grid is created, have the function increment it, and use it to change the opacity of the returned color upon iteration. 
+
+Theoretically this would solve both extra credit problems.
+
+The generic argb color is given by 
+```css
+rgba(81, 69, 92, 0.767)
+```
+We can use Math.random() to randomise this, or define another function to play with the opacity (or both)!
+
+It would also be useful to create an easy keybind to clear the grid once it's been built.
+
+### Extra-extra credit idea
+I felt the need to modify the logic so that the divs only change colour when I'm also holding mouse1 down. I'm implementing this specific change with AI assistance, which I note for transparancy. I will modify the event listener as follows. Where I previously had
+```js
+node.addEventListener('mouseenter', () => {
+    node.style.backgroundColor = fn;
+});
+```
+I will replace that with 
+```js
+function draw(event) {
+    if (event.buttons & 1) {
+        node.style.backgroundColor = fn;
+    }
+}
+
+node.addEventListener('mousedown', draw);
+node.addEventListener('mouseenter', draw);
+```
+
+This accomplishes exactly what I wanted. I understand how it works and this is a good place to make a point of learning. We define an explicit callback function for colouring a node, then we use `addEventListener()` twice on the relevant node, so that node "listens" to both `mouseenter` events and `mousedown` events. Furthermore, the if statement within the function `draw()` requires mouse1 to be pressed in order for the node to be styled. 
