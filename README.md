@@ -177,6 +177,21 @@ We can use Math.random() to randomise this, or define another function to play w
 
 It would also be useful to create an easy keybind to clear the grid once it's been built.
 
+Lets start with the random RGB values, which can be implemented with
+```js
+function random255() {
+    return Math.floor(255*Math.random());
+}
+
+function randomColor() {
+    return ( 'rgba(' + random255() + ', ' + random255() + ', ' + random255() + ', ' + Math.random().toFixed(3) + ')' );
+}
+```
+
+I've realised a problem here, `randomColor()` just gets called once, when we call `buildGrid()`, but we need it to get called on every time a pixel is highlighted. I will scrap the previous method where `buildGrid()` takes a function as an argument, and put `randomColor()` directly into the styling of `node` in the `draw()` function.
+
+That solved the issue.
+
 ### Extra-extra credit idea
 I felt the need to modify the logic so that the divs only change colour when I'm also holding mouse1 down. I'm implementing this specific change with AI assistance, which I note for transparancy. I will modify the event listener as follows. Where I previously had
 ```js
@@ -197,3 +212,26 @@ node.addEventListener('mouseenter', draw);
 ```
 
 This accomplishes exactly what I wanted. I understand how it works and this is a good place to make a point of learning. We define an explicit callback function for colouring a node, then we use `addEventListener()` twice on the relevant node, so that node "listens" to both `mouseenter` events and `mousedown` events. Furthermore, the if statement within the function `draw()` requires mouse1 to be pressed in order for the node to be styled. 
+
+I also want to create an event listener that clears any drawing when the user presses the X key. We can remove an applied `background-color` from a DOM element with `element.style.backgroundColor = ''`. The syntax to listen to a press of the X key is given by 
+```js
+element.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === 'x') {
+        // ...
+    }
+});
+```
+
+I'll try and include this into the loop over `pixels`. This does not work: keyboard events are only dispatched to the currently focused element. We can fix this by adding an event listener to the whole document, and select any currently existing nodes with the class of `.pixelChild`. 
+
+```js
+document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'x') {
+        const pixels = document.querySelectorAll('.pixelChild');
+        for (const node of pixels) {
+            node.style.backgroundColor = '';
+        }
+    }
+});
+```
+

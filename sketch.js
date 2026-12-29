@@ -2,8 +2,18 @@ const body = document.querySelector('body')
 const container = document.querySelector('.container');
 let dimension = 16;
 
+// Clear a drawing by tapping the x key
+document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'x') {
+        const pixels = document.querySelectorAll('.pixelChild');
+        for (const node of pixels) {
+            node.style.backgroundColor = '';
+        }
+    }
+});
+
 // When called, destroys any grid and builds a new one
-function buildGrid(N, fn) {
+function buildGrid(N) {
     // Remove old grid
     container.replaceChildren()
     // Create new grid
@@ -23,18 +33,33 @@ function buildGrid(N, fn) {
     for (const node of pixels) {
         function draw(event) {
             if (event.buttons & 1) {
-                node.style.backgroundColor = fn;
+                node.style.backgroundColor = randomColor();
             }
         }
 
         node.addEventListener('mousedown', draw);
         node.addEventListener('mouseenter', draw);
+
+        node.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'x') {
+                console.log(e.key);
+                node.style.backgroundColor = '';
+            }
+        });
     }
 }
 
 // Placeholder for a function to create new pixel colours
 function blackColor() {
     return "black";
+}
+
+function random255() {
+    return Math.floor(255*Math.random());
+}
+
+function randomColor() {
+    return ( 'rgba(' + random255() + ', ' + random255() + ', ' + random255() + ', ' + Math.random().toFixed(3) + ')' );
 }
 
 // Create a button to prompt a user to assign a value to dimension
@@ -45,7 +70,7 @@ body.insertBefore(startButton, container);
 startButton.addEventListener('click', () => {
     dimension = Number(prompt("How many pixels? [1-100]", "16"));
     if ( Number.isInteger(dimension) && 0 < dimension && dimension <= 100 ) {
-        buildGrid(dimension, blackColor());
+        buildGrid(dimension);
     } else {
         // This alert doesn't appear, I'm not sure why
         alert("Invalid input, try again");
