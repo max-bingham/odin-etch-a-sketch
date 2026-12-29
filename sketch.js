@@ -33,7 +33,7 @@ function buildGrid(N) {
     for (const node of pixels) {
         function draw(event) {
             if (event.buttons & 1) {
-                node.style.backgroundColor = randomColor();
+                node.style.backgroundColor = blackColor();
             }
         }
 
@@ -49,7 +49,7 @@ function buildGrid(N) {
     }
 }
 
-// Placeholder for a function to create new pixel colours
+// Replace randomColor() in draw() with blackColor() to make the drawing black.
 function blackColor() {
     return "black";
 }
