@@ -235,3 +235,10 @@ document.addEventListener('keydown', (e) => {
 });
 ```
 
+### user-select error
+There was an issue with the user making a browser selection inside container, fixed by adding this to the css
+```css
+.container {
+    user-select: none;
+}
+```
